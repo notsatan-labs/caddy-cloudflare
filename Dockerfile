@@ -1,10 +1,11 @@
-ARG CADDY_VERSION
+# The release workflow overrides this default with the discovered version.
+ARG CADDY_VERSION=2.11.9
 
 # Compile Caddy and the selected Cloudflare module using the official builder
 FROM caddy:${CADDY_VERSION}-builder AS builder
 
 ARG CADDY_VERSION
-ARG CADDY_CF_VERSION
+ARG CADDY_CF_VERSION=latest
 
 # Build this custom module, and add it to our version of Caddy
 RUN xcaddy build "v${CADDY_VERSION}" \

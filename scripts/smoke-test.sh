@@ -17,5 +17,5 @@ if ! awk -v version="$expected_module" '$1 == "dns.providers.cloudflare" && $2 =
 fi
 
 # Validate a wildcard configuration with a dummy token; no DNS requests are made.
-printf '%s\n' '*.example.com {' '  tls {' '    dns cloudflare {env.CF_API_TOKEN}' '  }' '  respond "ok"' '}' |
+printf '%s\n' '*.example.com {' $'\ttls {' $'\t\tdns cloudflare {env.CF_API_TOKEN}' $'\t}' $'\trespond "ok"' '}' |
   docker run --rm -i -e CF_API_TOKEN=0123456789abcdefghijklmnopqrstuvwxyzABCD "$image" caddy validate --config - --adapter caddyfile
