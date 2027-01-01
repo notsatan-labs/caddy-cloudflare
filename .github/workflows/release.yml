@@ -120,7 +120,7 @@ jobs:
           PY
 
           gh release create "v$CADDY_VERSION" --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" --title "Caddy $CADDY_VERSION" --notes-file /tmp/release-notes.md
+            --target "$GITHUB_SHA" --title "v$CADDY_VERSION" --notes-file /tmp/release-notes.md
 
   # Remove this run's temporary artifacts even when build or publication is skipped.
   cleanup:
