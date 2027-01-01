@@ -10,3 +10,6 @@
 *.session
 *.secret
 *.cookie
+
+# Python bytecode
+__pycache__/

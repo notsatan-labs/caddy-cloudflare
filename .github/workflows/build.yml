@@ -1,0 +1,80 @@
+name: Build / Verify Images
+
+on:
+  # Shared by the release workflow and the manual PR test workflow.
+  workflow_call:
+    inputs:
+      caddy:
+        required: true
+        type: string
+      caddy_cf:
+        required: true
+        type: string
+      ref:
+        required: true
+        type: string
+      save_images:
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+
+    # Build images on diff platforms. We publish two separate versions
+    # covering both amd64 / arm64 arch
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      # Verify the version resolver before building the image.
+      - name: Test version selection
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Build Image
+        env:
+          CADDY_VERSION: ${{ inputs.caddy }}
+          CADDY_CF_VERSION: ${{ inputs.caddy_cf }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          docker buildx build --load --platform "linux/$ARCH" \
+            --build-arg "CADDY_CF_VERSION=$CADDY_CF_VERSION" \
+            --build-arg "CADDY_VERSION=$CADDY_VERSION" \
+            --tag caddy:ci .
+
+      # Check the binary versions, module, and sample configuration.
+      - name: Verify Image
+        env:
+          CADDY_VERSION: ${{ inputs.caddy }}
+          CADDY_CF_VERSION: ${{ inputs.caddy_cf }}
+        run: ./scripts/smoke-test.sh caddy:ci "$CADDY_VERSION" "$CADDY_CF_VERSION"
+
+      # Release runs transfer the tested images to the publishing job; PR tests do not.
+      - name: Save Image
+        if: inputs.save_images
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: docker save caddy:ci | gzip > "image-$ARCH.tar.gz"
+
+      # Uploads the generated Docker build, how we 'share' the image with its caller
+      - uses: actions/upload-artifact@v4
+        if: inputs.save_images
+        with:
+          name: image-${{ matrix.arch }}
+          path: image-${{ matrix.arch }}.tar.gz
+          retention-days: 1

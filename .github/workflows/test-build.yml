@@ -1,0 +1,46 @@
+name: Test image build
+
+on:
+  # Requires manual workflow runs, even for a PR
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: PR number to test (review first)
+        type: string
+      commit_sha:
+        description: Full commit SHA to test
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  versions:
+    runs-on: ubuntu-latest
+    outputs:
+      caddy: ${{ steps.versions.outputs.caddy }}
+      caddy_cf: ${{ steps.versions.outputs.caddy_cf }}
+    steps:
+      # Resolve versions using the workflow branch, not code from the requested PR.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Resolve Versions
+        id: versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/resolve_versions.py test
+          if ! grep -qx 'build=true' "$GITHUB_OUTPUT"; then
+            echo 'Required upstream images are not ready.' >&2; exit 1
+          fi
+
+  # Build the reviewed ref without saving artifacts or publishing credentials.
+  build:
+    needs: versions
+    uses: ./.github/workflows/build.yml
+    with:
+      caddy: ${{ needs.versions.outputs.caddy }}
+      caddy_cf: ${{ needs.versions.outputs.caddy_cf }}
+      ref: ${{ inputs.pr_number && format('refs/pull/{0}/merge', inputs.pr_number) || inputs.commit_sha || github.ref }}

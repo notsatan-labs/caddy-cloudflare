@@ -1,6 +1,6 @@
 # caddy-cloudflare
 
-Caddy Docker image with the Cloudflare DNS module. Publishes automated updates to Docker.
+Caddy Docker image with the [Cloudflare DNS](https://github.com/caddy-dns/cloudflare) module. Publishes automated updates to Docker.
 
 Checkout the [Architecture Doc](docs/Architecture.md) for more details.
 
@@ -68,7 +68,7 @@ module version used in the build.
 
 <div align="center"><br>
 
-`caddy-cloudflare` adapted from a template generated using [`go-template`][go-template-link]
+`caddy-cloudflare` is adapted from a template generated using [`go-template`][go-template-link]
 
 [![go-template](https://img.shields.io/badge/go--template-black?style=for-the-badge&logo=go)][go-template-link]
 
