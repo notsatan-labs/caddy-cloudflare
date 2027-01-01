@@ -1,4 +1,4 @@
-name: Test image build
+name: Test Image Build
 
 on:
   # Requires manual workflow runs, even for a PR
