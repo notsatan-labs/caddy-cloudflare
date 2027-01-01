@@ -68,7 +68,7 @@ module version used in the build.
 
 <div align="center"><br>
 
-`caddy-cloudflare` is powered by a template generated using [`go-template`][go-template-link]
+`caddy-cloudflare` adapted from a template generated using [`go-template`][go-template-link]
 
 [![go-template](https://img.shields.io/badge/go--template-black?style=for-the-badge&logo=go)][go-template-link]
 
