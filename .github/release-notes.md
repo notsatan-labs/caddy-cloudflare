@@ -8,4 +8,3 @@ On par with [`Caddy ${CADDY_VERSION}`](https://github.com/caddyserver/caddy/rele
 ### ⚙️ Docker Info
 
 - Docker image: [`${IMAGE}:${CADDY_VERSION}`](https://hub.docker.com/r/${IMAGE}/tags?name=${CADDY_VERSION})
-- Image digest: `${DIGEST}`

@@ -98,11 +98,7 @@ jobs:
             "$image:build-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-amd64" \
             "$image:build-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-arm64"
 
-          # Record the published manifest digest in the release notes.
-          digest=$(docker buildx imagetools inspect "$image:$CADDY_VERSION" | awk '$1 == "Digest:" {print $2; exit}')
-          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
           echo "image=$image" >> "$GITHUB_OUTPUT"
-          echo "digest=$digest" >> "$GITHUB_OUTPUT"
 
       # The release records the dependency versions and marks publication complete.
       - name: Create Release
@@ -111,7 +107,6 @@ jobs:
           CADDY_VERSION: ${{ needs.versions.outputs.caddy }}
           CADDY_CF_VERSION: ${{ needs.versions.outputs.caddy_cf }}
           IMAGE: ${{ steps.publish.outputs.image }}
-          DIGEST: ${{ steps.publish.outputs.digest }}
         run: |
           python3 - <<'PY'
           import os

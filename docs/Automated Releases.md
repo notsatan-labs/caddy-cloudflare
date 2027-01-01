@@ -20,7 +20,7 @@ Simple walk-through of how we build and publish Caddy with the Cloudflare module
 - Verify both images before publishing. Push the tested images to Docker Hub
   under the full Caddy version and `latest` tags, then create a GitHub release.
 - Generate release notes from [the template](../.github/release-notes.md),
-  recording both upstream versions and the multi-platform image digest.
+  recording both upstream versions and the published image.
 
 ## Testing and Cleanup
 
